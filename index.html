@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>চন্দ্রগ্রাম ত্রিনয়নী পূজা উদযাপন পরিষদ - হিসাব খাতা</title>
+<style>
+  :root{
+    --primary:#b8232f;
+    --primary-dark:#8a1a24;
+    --gold:#d9a441;
+    --bg:#fdf6ee;
+    --card:#ffffff;
+    --text:#2b2320;
+    --muted:#7a6f64;
+    --border:#e7dcc9;
+    --green:#1f7a3d;
+    --red:#c0392b;
+    --income:#eaf6ee;
+    --expense:#fdeceb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Sans Bengali","Segoe UI",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:70px;
+  }
+  header.top{
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;
+    padding:16px 14px 14px;
+    text-align:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+    position:sticky; top:0; z-index:50;
+  }
+  header.top h1{
+    margin:0; font-size:16px; line-height:1.4; font-weight:700;
+  }
+  header.top p{ margin:4px 0 0; font-size:12px; opacity:.9; }
+
+  .toolbar{
+    display:flex; gap:8px; padding:8px 10px; background:#fff;
+    border-bottom:1px solid var(--border); position:sticky; top:64px; z-index:40;
+    overflow-x:auto;
+  }
+  .toolbar button{
+    border:1px solid var(--border); background:#fff; color:var(--text);
+    padding:7px 12px; border-radius:8px; font-size:13px; white-space:nowrap;
+    display:flex; align-items:center; gap:5px;
+  }
+  .toolbar button:disabled{ opacity:.4; }
+  .toolbar .spacer{ flex:1; }
+  .toolbar .save-badge{ font-size:11px; color:var(--green); align-self:center; white-space:nowrap; }
+
+  nav.tabs{
+    display:flex; overflow-x:auto; background:#fff; border-bottom:2px solid var(--border);
+    position:sticky; top:112px; z-index:39;
+  }
+  nav.tabs button{
+    flex:0 0 auto; padding:10px 14px; background:none; border:none; font-size:13px;
+    color:var(--muted); border-bottom:3px solid transparent; white-space:nowrap;
+  }
+  nav.tabs button.active{ color:var(--primary); border-bottom-color:var(--primary); font-weight:700; }
+
+  main{ padding:12px; max-width:900px; margin:0 auto; }
+  .tab-content{ display:none; }
+  .tab-content.active{ display:block; }
+
+  .section-head{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; flex-wrap:wrap;
+  }
+  .section-head h2{ font-size:15px; margin:0; color:var(--primary-dark); }
+  .btn{
+    background:var(--primary); color:#fff; border:none; padding:8px 14px; border-radius:8px;
+    font-size:13px; cursor:pointer;
+  }
+  .btn.secondary{ background:#fff; color:var(--primary); border:1px solid var(--primary); }
+  .btn.ghost{ background:#fff; color:var(--text); border:1px solid var(--border); }
+  .btn.small{ padding:5px 9px; font-size:12px; }
+  .btn.danger{ background:var(--red); }
+
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;
+  }
+
+  .add-row{ display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .add-row input, .add-row select{
+    flex:1; min-width:120px; padding:9px 10px; border:1px solid var(--border); border-radius:8px; font-size:14px;
+  }
+
+  .table-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#fff; }
+  table{ border-collapse:collapse; width:100%; min-width:600px; font-size:13px; }
+  th, td{ border:1px solid var(--border); padding:6px 8px; text-align:center; white-space:nowrap; }
+  th{ background:#f7ecd9; color:var(--primary-dark); position:sticky; top:0; }
+  td.name-cell{ text-align:left; min-width:110px; white-space:normal; }
+  td input[type=text], td input[type=number], td input[type=date]{
+    width:70px; border:1px solid var(--border); border-radius:6px; padding:4px; text-align:center; font-size:13px;
+  }
+  td input[type=text].wide{ width:130px; text-align:left; }
+  td input[type=date]{ width:120px; }
+  tr.total-row td{ background:#fdf3df; font-weight:700; }
+  .row-actions button{
+    border:none; background:none; color:var(--red); font-size:16px; cursor:pointer;
+  }
+
+  .summary-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .stat{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+  .stat.income{ background:var(--income); }
+  .stat.expense{ background:var(--expense); }
+  .stat .label{ font-size:12px; color:var(--muted); }
+  .stat .value{ font-size:18px; font-weight:800; margin-top:4px; }
+  .stat.cash{ grid-column:1 / -1; background:#fff7e0; border-color:var(--gold); }
+  .stat.cash .value{ font-size:24px; color:var(--primary-dark); }
+
+  .empty-msg{ text-align:center; color:var(--muted); padding:20px; font-size:13px; }
+
+  .print-header{ display:none; }
+
+  footer.note{ text-align:center; font-size:11px; color:var(--muted); padding:16px 10px; }
+
+  @media print{
+    header.top, .toolbar, nav.tabs, .no-print, .add-row, .row-actions, footer.note { display:none !important; }
+    body{ padding:0; background:#fff; }
+    main{ padding:0; max-width:100%; }
+    .print-header{
+      display:block !important; text-align:center; margin-bottom:12px; border-bottom:2px solid #b8232f; padding-bottom:8px;
+    }
+    .print-header h1{ font-size:16px; margin:0 0 4px; color:#8a1a24; }
+    .print-header p{ font-size:11px; margin:2px 0; color:#444; }
+    .tab-content{ display:none; }
+    .tab-content.active{ display:block; }
+    body.print-all .tab-content{ display:block !important; page-break-after:always; margin-bottom:20px; }
+    .card{ border:1px solid #ccc; }
+    table{ font-size:11px; }
+    td input, th input{ border:none !important; background:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>চন্দ্রগ্রাম ত্রিনয়নী পূজা উদযাপন পরিষদ</h1>
+  <p>বিশ্বনাথ, সিলেট — সদস্য চাঁদা ও হিসাব ব্যবস্থাপনা</p>
+</header>
+
+<div class="print-header">
+  <h1>চন্দ্রগ্রাম ত্রিনয়নী পূজা উদযাপন পরিষদ, বিশ্বনাথ, সিলেট</h1>
+  <p id="printSectionTitle"></p>
+  <p id="printDate"></p>
+</div>
+
+<div class="toolbar no-print">
+  <button id="undoBtn" onclick="doUndo()">↶ Undo</button>
+  <button id="redoBtn" onclick="doRedo()">↷ Redo</button>
+  <div class="spacer"></div>
+  <span class="save-badge" id="saveBadge">✓ সংরক্ষিত</span>
+  <button onclick="printAll()">🖨️ সম্পূর্ণ রিপোর্ট PDF</button>
+</div>
+
+<nav class="tabs no-print">
+  <button data-tab="members" onclick="showTab('members')">👥 সদস্য</button>
+  <button data-tab="monthly" onclick="showTab('monthly')">💰 মাসিক চাঁদা</button>
+  <button data-tab="puja" onclick="showTab('puja')">🛕 পূজার চাঁদা</button>
+  <button data-tab="donation" onclick="showTab('donation')">🎁 ডোনেশন</button>
+  <button data-tab="expense" onclick="showTab('expense')">📤 ব্যয়</button>
+  <button data-tab="summary" onclick="showTab('summary')">📊 সারসংক্ষেপ</button>
+</nav>
+
+<main>
+
+  <!-- MEMBERS TAB -->
+  <div class="tab-content" id="tab-members">
+    <div class="section-head">
+      <h2>সদস্য তালিকা (মোট: <span id="memberCount">0</span> জন)</h2>
+      <button class="btn small ghost no-print" onclick="printSection('members')">🖨️ PDF</button>
+    </div>
+    <div class="add-row no-print">
+      <input type="text" id="newMemberName" placeholder="নতুন সদস্যের নাম লিখুন">
+      <button class="btn" onclick="addMember()">+ সদস্য যোগ করুন</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ক্রমিক</th><th>নাম</th><th class="no-print">মুছুন</th></tr></thead>
+        <tbody id="membersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MONTHLY DUES TAB -->
+  <div class="tab-content" id="tab-monthly">
+    <div class="section-head">
+      <h2>মাসিক চাঁদা (মাসিক হার: ৳<span id="rateShown">100</span>)</h2>
+      <button class="btn small ghost no-print" onclick="printSection('monthly')">🖨️ PDF</button>
+    </div>
+    <div class="add-row no-print">
+      <span style="align-self:center;font-size:13px;">ডিফল্ট মাসিক হার (৳)</span>
+      <input type="number" id="monthlyRateInput" style="max-width:100px;">
+      <button class="btn secondary" onclick="applyDefaultRate()">সব খালি ঘরে বসাও</button>
+    </div>
+    <div class="table-wrap">
+      <table id="monthlyTable"></table>
+    </div>
+  </div>
+
+  <!-- PUJA DUES TAB -->
+  <div class="tab-content" id="tab-puja">
+    <div class="section-head">
+      <h2>পূজার চাঁদা (সদস্যদের কাছ থেকে)</h2>
+      <button class="btn small ghost no-print" onclick="printSection('puja')">🖨️ PDF</button>
+    </div>
+    <div class="add-row no-print">
+      <input type="text" id="newPujaName" placeholder="যেমন: দুর্গা পূজা ২০২৬">
+      <button class="btn" onclick="addPuja()">+ নতুন পূজা যোগ করুন</button>
+    </div>
+    <div class="table-wrap">
+      <table id="pujaTable"></table>
+    </div>
+  </div>
+
+  <!-- DONATION TAB -->
+  <div class="tab-content" id="tab-donation">
+    <div class="section-head">
+      <h2>পূজার ডোনেশন (বাহিরের দাতা)</h2>
+      <button class="btn small ghost no-print" onclick="printSection('donation')">🖨️ PDF</button>
+    </div>
+    <div class="add-row no-print">
+      <input type="number" id="newDonationAmount" placeholder="টাকার পরিমাণ">
+      <input type="text" id="newDonationNote" placeholder="মন্তব্য (ঐচ্ছিক)">
+      <button class="btn" onclick="addDonation()">+ যোগ করুন</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ক্রমিক</th><th>টাকার পরিমাণ</th><th>মন্তব্য</th><th class="no-print">মুছুন</th></tr></thead>
+        <tbody id="donationBody"></tbody>
+        <tfoot><tr class="total-row"><td>মোট</td><td id="donationTotal">0</td><td colspan="2"></td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXPENSE TAB -->
+  <div class="tab-content" id="tab-expense">
+    <div class="section-head">
+      <h2>ব্যয়ের হিসাব</h2>
+      <button class="btn small ghost no-print" onclick="printSection('expense')">🖨️ PDF</button>
+    </div>
+    <div class="add-row no-print">
+      <input type="date" id="newExpenseDate">
+      <input type="text" id="newExpenseDesc" placeholder="বিবরণ">
+      <input type="number" id="newExpenseAmount" placeholder="টাকার পরিমাণ">
+      <button class="btn" onclick="addExpense()">+ যোগ করুন</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ক্রমিক</th><th>তারিখ</th><th>বিবরণ</th><th>টাকার পরিমাণ</th><th class="no-print">মুছুন</th></tr></thead>
+        <tbody id="expenseBody"></tbody>
+        <tfoot><tr class="total-row"><td colspan="3">মোট ব্যয়</td><td id="expenseTotal">0</td><td class="no-print"></td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- SUMMARY TAB -->
+  <div class="tab-content" id="tab-summary">
+    <div class="section-head">
+      <h2>সার্বিক হিসাব সারসংক্ষেপ</h2>
+      <button class="btn small ghost no-print" onclick="printSection('summary')">🖨️ PDF</button>
+    </div>
+    <div class="summary-grid">
+      <div class="stat income"><div class="label">মাসিক চাঁদা (মোট)</div><div class="value" id="sumMonthly">৳0</div></div>
+      <div class="stat income"><div class="label">পূজার চাঁদা (মোট)</div><div class="value" id="sumPuja">৳0</div></div>
+      <div class="stat income"><div class="label">ডোনেশন (মোট)</div><div class="value" id="sumDonation">৳0</div></div>
+      <div class="stat income"><div class="label">সর্বমোট আয়</div><div class="value" id="sumIncome">৳0</div></div>
+      <div class="stat expense"><div class="label">সর্বমোট ব্যয়</div><div class="value" id="sumExpense">৳0</div></div>
+      <div class="stat"><div class="label">মোট সদস্য</div><div class="value" id="sumMembers">0</div></div>
+      <div class="stat cash"><div class="label">হাতে জমা ক্যাশ (আয় - ব্যয়)</div><div class="value" id="sumCash">৳0</div></div>
+    </div>
+    <div class="card">
+      <table style="width:100%;min-width:0;">
+        <tr><td>মাসিক চাঁদা</td><td id="tblMonthly" style="text-align:right;">0</td></tr>
+        <tr><td>পূজার চাঁদা</td><td id="tblPuja" style="text-align:right;">0</td></tr>
+        <tr><td>ডোনেশন</td><td id="tblDonation" style="text-align:right;">0</td></tr>
+        <tr class="total-row"><td>সর্বমোট আয়</td><td id="tblIncome" style="text-align:right;">0</td></tr>
+        <tr class="total-row"><td>সর্বমোট ব্যয়</td><td id="tblExpense" style="text-align:right;">0</td></tr>
+        <tr class="total-row"><td>নীট ক্যাশ ইন হ্যান্ড</td><td id="tblCash" style="text-align:right;">0</td></tr>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer class="note no-print">সমস্ত তথ্য আপনার ফোন/ব্রাউজারে সংরক্ষিত হয় (Offline)। PDF নিতে চাইলে যেকোনো পাতায় 🖨️ বাটনে চাপুন, তারপর "Save as PDF" নির্বাচন করুন।</footer>
+
+<script>
+/* ---------------- State & Persistence ---------------- */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const STORAGE_KEY = 'trinoyoni_puja_committee_v1';
+
+let state = null;
+let history = [];
+let future = [];
+const MAX_HISTORY = 60;
+
+function defaultState(){
+  const members = [];
+  for(let i=1;i<=50;i++){
+    members.push({id:'m'+i, name:''});
+  }
+  return {
+    nextId: 51,
+    monthlyRate: 100,
+    members: members,
+    monthlyDues: {},   // { memberId: { Jan: amount, ... } }
+    pujas: [],         // [{id, name}]
+    pujaDues: {},       // { pujaId: { memberId: amount } }
+    donations: [],      // [{id, amount, note}]
+    expenses: []         // [{id, date, description, amount}]
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ state = JSON.parse(raw); }
+    else{ state = defaultState(); }
+  }catch(e){ state = defaultState(); }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const badge = document.getElementById('saveBadge');
+  badge.textContent = '✓ সংরক্ষিত';
+}
+
+function snapshot(){
+  return JSON.stringify(state);
+}
+
+function pushHistory(){
+  history.push(snapshot());
+  if(history.length > MAX_HISTORY) history.shift();
+  future = [];
+  updateUndoRedoButtons();
+}
+
+function doUndo(){
+  if(history.length === 0) return;
+  future.push(snapshot());
+  state = JSON.parse(history.pop());
+  saveState();
+  renderAll();
+  updateUndoRedoButtons();
+}
+
+function doRedo(){
+  if(future.length === 0) return;
+  history.push(snapshot());
+  state = JSON.parse(future.pop());
+  saveState();
+  renderAll();
+  updateUndoRedoButtons();
+}
+
+function updateUndoRedoButtons(){
+  document.getElementById('undoBtn').disabled = history.length === 0;
+  document.getElementById('redoBtn').disabled = future.length === 0;
+}
+
+function commit(){
+  saveState();
+  renderAll();
+}
+
+/* ---------------- Helpers ---------------- */
+function fmt(n){
+  n = Number(n)||0;
+  return n.toLocaleString('en-IN');
+}
+function newId(prefix){
+  const id = prefix + state.nextId;
+  state.nextId++;
+  return id;
+}
+
+/* ---------------- Tabs ---------------- */
+function showTab(name){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector('nav.tabs button[data-tab="'+name+'"]').classList.add('active');
+  localStorage.setItem('activeTab_v1', name);
+}
+
+/* ---------------- Members ---------------- */
+function addMember(){
+  const input = document.getElementById('newMemberName');
+  const name = input.value.trim();
+  pushHistory();
+  const id = newId('m');
+  state.members.push({id:id, name:name});
+  input.value='';
+  commit();
+}
+function removeMember(id){
+  if(!confirm('এই সদস্যকে তালিকা থেকে মুছে ফেলতে চান? তার সব চাঁদার হিসাবও মুছে যাবে।')) return;
+  pushHistory();
+  state.members = state.members.filter(m=>m.id!==id);
+  delete state.monthlyDues[id];
+  Object.keys(state.pujaDues).forEach(pid=>{ if(state.pujaDues[pid]) delete state.pujaDues[pid][id]; });
+  commit();
+}
+function updateMemberName(id, value){
+  const m = state.members.find(m=>m.id===id);
+  if(m) m.name = value;
+}
+function commitMemberName(){
+  pushHistory();
+  saveState();
+}
+
+function renderMembers(){
+  document.getElementById('memberCount').textContent = state.members.length;
+  const body = document.getElementById('membersBody');
+  body.innerHTML='';
+  state.members.forEach((m, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td class="name-cell"><input type="text" value="${escapeHtml(m.name)}" placeholder="সদস্যের নাম"
+          oninput="updateMemberName('${m.id}', this.value)" onchange="commitMemberName()"></td>
+      <td class="no-print row-actions"><button onclick="removeMember('${m.id}')">🗑️</button></td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.innerText = str||'';
+  return d.innerHTML;
+}
+
+/* ---------------- Monthly Dues ---------------- */
+function getMonthlyDue(memberId, month){
+  return (state.monthlyDues[memberId] && state.monthlyDues[memberId][month]) || 0;
+}
+function setMonthlyDue(memberId, month, value){
+  if(!state.monthlyDues[memberId]) state.monthlyDues[memberId] = {};
+  state.monthlyDues[memberId][month] = Number(value)||0;
+}
+function memberMonthlyTotal(memberId){
+  let t=0; MONTHS.forEach(mo=> t += getMonthlyDue(memberId, mo));
+  return t;
+}
+function monthColumnTotal(month){
+  let t=0; state.members.forEach(m=> t += getMonthlyDue(m.id, month));
+  return t;
+}
+function monthlyGrandTotal(){
+  let t=0; state.members.forEach(m=> t += memberMonthlyTotal(m.id));
+  return t;
+}
+function applyDefaultRate(){
+  const rate = Number(document.getElementById('monthlyRateInput').value) || 0;
+  pushHistory();
+  state.monthlyRate = rate;
+  state.members.forEach(m=>{
+    if(!state.monthlyDues[m.id]) state.monthlyDues[m.id]={};
+    MONTHS.forEach(mo=>{
+      if(!state.monthlyDues[m.id][mo]) state.monthlyDues[m.id][mo] = rate;
+    });
+  });
+  commit();
+}
+
+function renderMonthly(){
+  document.getElementById('rateShown').textContent = state.monthlyRate;
+  document.getElementById('monthlyRateInput').value = state.monthlyRate;
+  const table = document.getElementById('monthlyTable');
+  let html = '<thead><tr><th>ক্রমিক</th><th>নাম</th>';
+  MONTHS.forEach(mo=> html += `<th>${mo}</th>`);
+  html += '<th>মোট</th></tr></thead><tbody>';
+  state.members.forEach((m, idx)=>{
+    html += `<tr><td>${idx+1}</td><td class="name-cell">${escapeHtml(m.name)||'<span style=\"color:#aaa\">(নাম নেই)</span>'}</td>`;
+    MONTHS.forEach(mo=>{
+      const val = getMonthlyDue(m.id, mo);
+      html += `<td><input type="number" value="${val}" min="0"
+        oninput="setMonthlyDue('${m.id}','${mo}', this.value); liveRecalcMonthly();"
+        onchange="pushHistory(); saveState(); renderMonthly();"></td>`;
+    });
+    html += `<td><b>${fmt(memberMonthlyTotal(m.id))}</b></td></tr>`;
+  });
+  html += '</tbody><tfoot><tr class="total-row"><td colspan="2">মোট</td>';
+  MONTHS.forEach(mo=> html += `<td>${fmt(monthColumnTotal(mo))}</td>`);
+  html += `<td>${fmt(monthlyGrandTotal())}</td></tr></tfoot>`;
+  table.innerHTML = html;
+}
+
+function liveRecalcMonthly(){
+  // lightweight recalculation of totals without full re-render (keeps focus while typing)
+  const table = document.getElementById('monthlyTable');
+  const rows = table.querySelectorAll('tbody tr');
+  rows.forEach((tr, idx)=>{
+    const m = state.members[idx];
+    const lastTd = tr.children[tr.children.length-1];
+    lastTd.innerHTML = '<b>'+fmt(memberMonthlyTotal(m.id))+'</b>';
+  });
+  const footRow = table.querySelector('tfoot tr');
+  if(footRow){
+    MONTHS.forEach((mo, i)=>{
+      footRow.children[i+1].textContent = fmt(monthColumnTotal(mo));
+    });
+    footRow.children[MONTHS.length+1].textContent = fmt(monthlyGrandTotal());
+  }
+}
+
+/* ---------------- Puja Dues ---------------- */
+function addPuja(){
+  const input = document.getElementById('newPujaName');
+  const name = input.value.trim();
+  if(!name){ alert('পূজার নাম লিখুন'); return; }
+  pushHistory();
+  const id = newId('p');
+  state.pujas.push({id:id, name:name});
+  state.pujaDues[id] = {};
+  input.value='';
+  commit();
+}
+function removePuja(id){
+  if(!confirm('এই পূজাটি ও এর সব চাঁদার তথ্য মুছে ফেলতে চান?')) return;
+  pushHistory();
+  state.pujas = state.pujas.filter(p=>p.id!==id);
+  delete state.pujaDues[id];
+  commit();
+}
+function getPujaDue(pujaId, memberId){
+  return (state.pujaDues[pujaId] && state.pujaDues[pujaId][memberId]) || 0;
+}
+function setPujaDue(pujaId, memberId, value){
+  if(!state.pujaDues[pujaId]) state.pujaDues[pujaId]={};
+  state.pujaDues[pujaId][memberId] = Number(value)||0;
+}
+function memberPujaTotal(memberId){
+  let t=0; state.pujas.forEach(p=> t += getPujaDue(p.id, memberId));
+  return t;
+}
+function pujaColumnTotal(pujaId){
+  let t=0; state.members.forEach(m=> t += getPujaDue(pujaId, m.id));
+  return t;
+}
+function pujaGrandTotal(){
+  let t=0; state.pujas.forEach(p=> t += pujaColumnTotal(p.id));
+  return t;
+}
+
+function renderPuja(){
+  const table = document.getElementById('pujaTable');
+  if(state.pujas.length === 0){
+    table.innerHTML = '';
+    document.getElementById('tab-puja').querySelector('.table-wrap').innerHTML =
+      '<div class="empty-msg">এখনো কোনো পূজা যোগ করা হয়নি। উপরের ঘরে পূজার নাম লিখে যোগ করুন।</div>';
+    return;
+  }
+  // rebuild table-wrap in case empty-msg replaced it
+  let wrap = document.getElementById('tab-puja').querySelector('.table-wrap');
+  if(!wrap.querySelector('table')){
+    wrap.innerHTML = '<table id="pujaTable"></table>';
+  }
+  const t = document.getElementById('pujaTable');
+  let html = '<thead><tr><th>ক্রমিক</th><th>নাম</th>';
+  state.pujas.forEach(p=> html += `<th>${escapeHtml(p.name)}<br><span class="no-print"><button class="btn small danger" style="margin-top:4px;" onclick="removePuja('${p.id}')">মুছুন</button></span></th>`);
+  html += '<th>মোট</th></tr></thead><tbody>';
+  state.members.forEach((m, idx)=>{
+    html += `<tr><td>${idx+1}</td><td class="name-cell">${escapeHtml(m.name)||'<span style=\"color:#aaa\">(নাম নেই)</span>'}</td>`;
+    state.pujas.forEach(p=>{
+      const val = getPujaDue(p.id, m.id);
+      html += `<td><input type="number" value="${val}" min="0"
+        oninput="setPujaDue('${p.id}','${m.id}', this.value); liveRecalcPuja();"
+        onchange="pushHistory(); saveState(); renderPuja();"></td>`;
+    });
+    html += `<td><b>${fmt(memberPujaTotal(m.id))}</b></td></tr>`;
+  });
+  html += '</tbody><tfoot><tr class="total-row"><td colspan="2">মোট</td>';
+  state.pujas.forEach(p=> html += `<td>${fmt(pujaColumnTotal(p.id))}</td>`);
+  html += `<td>${fmt(pujaGrandTotal())}</td></tr></tfoot>`;
+  t.innerHTML = html;
+}
+
+function liveRecalcPuja(){
+  const table = document.getElementById('pujaTable');
+  if(!table) return;
+  const rows = table.querySelectorAll('tbody tr');
+  rows.forEach((tr, idx)=>{
+    const m = state.members[idx];
+    const lastTd = tr.children[tr.children.length-1];
+    lastTd.innerHTML = '<b>'+fmt(memberPujaTotal(m.id))+'</b>';
+  });
+  const footRow = table.querySelector('tfoot tr');
+  if(footRow){
+    state.pujas.forEach((p, i)=>{
+      footRow.children[i+1].textContent = fmt(pujaColumnTotal(p.id));
+    });
+    footRow.children[state.pujas.length+1].textContent = fmt(pujaGrandTotal());
+  }
+}
+
+/* ---------------- Donations ---------------- */
+function addDonation(){
+  const amtInput = document.getElementById('newDonationAmount');
+  const noteInput = document.getElementById('newDonationNote');
+  const amount = Number(amtInput.value)||0;
+  if(amount<=0){ alert('সঠিক টাকার পরিমাণ লিখুন'); return; }
+  pushHistory();
+  state.donations.push({id:newId('d'), amount:amount, note:noteInput.value.trim()});
+  amtInput.value=''; noteInput.value='';
+  commit();
+}
+function removeDonation(id){
+  if(!confirm('এই ডোনেশন এন্ট্রি মুছে ফেলতে চান?')) return;
+  pushHistory();
+  state.donations = state.donations.filter(d=>d.id!==id);
+  commit();
+}
+function donationTotal(){
+  return state.donations.reduce((s,d)=>s+Number(d.amount||0),0);
+}
+function renderDonations(){
+  const body = document.getElementById('donationBody');
+  body.innerHTML='';
+  state.donations.forEach((d, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${idx+1}</td><td>৳${fmt(d.amount)}</td><td>${escapeHtml(d.note)}</td>
+      <td class="no-print row-actions"><button onclick="removeDonation('${d.id}')">🗑️</button></td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById('donationTotal').textContent = '৳'+fmt(donationTotal());
+}
+
+/* ---------------- Expenses ---------------- */
+function addExpense(){
+  const dateInput = document.getElementById('newExpenseDate');
+  const descInput = document.getElementById('newExpenseDesc');
+  const amtInput = document.getElementById('newExpenseAmount');
+  const amount = Number(amtInput.value)||0;
+  if(amount<=0){ alert('সঠিক টাকার পরিমাণ লিখুন'); return; }
+  const date = dateInput.value || new Date().toISOString().slice(0,10);
+  pushHistory();
+  state.expenses.push({id:newId('e'), date:date, description:descInput.value.trim(), amount:amount});
+  descInput.value=''; amtInput.value='';
+  commit();
+}
+function removeExpense(id){
+  if(!confirm('এই ব্যয়ের এন্ট্রি মুছে ফেলতে চান?')) return;
+  pushHistory();
+  state.expenses = state.expenses.filter(e=>e.id!==id);
+  commit();
+}
+function expenseTotal(){
+  return state.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+}
+function renderExpenses(){
+  const body = document.getElementById('expenseBody');
+  body.innerHTML='';
+  const sorted = [...state.expenses].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+  sorted.forEach((e, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${idx+1}</td><td>${e.date||''}</td><td style="text-align:left;">${escapeHtml(e.description)}</td><td>৳${fmt(e.amount)}</td>
+      <td class="no-print row-actions"><button onclick="removeExpense('${e.id}')">🗑️</button></td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById('expenseTotal').textContent = '৳'+fmt(expenseTotal());
+}
+
+/* ---------------- Summary ---------------- */
+function renderSummary(){
+  const totalMonthly = monthlyGrandTotal();
+  const totalPuja = pujaGrandTotal();
+  const totalDonation = donationTotal();
+  const totalIncome = totalMonthly + totalPuja + totalDonation;
+  const totalExpense = expenseTotal();
+  const cash = totalIncome - totalExpense;
+
+  document.getElementById('sumMonthly').textContent = '৳'+fmt(totalMonthly);
+  document.getElementById('sumPuja').textContent = '৳'+fmt(totalPuja);
+  document.getElementById('sumDonation').textContent = '৳'+fmt(totalDonation);
+  document.getElementById('sumIncome').textContent = '৳'+fmt(totalIncome);
+  document.getElementById('sumExpense').textContent = '৳'+fmt(totalExpense);
+  document.getElementById('sumMembers').textContent = state.members.length;
+  document.getElementById('sumCash').textContent = '৳'+fmt(cash);
+
+  document.getElementById('tblMonthly').textContent = '৳'+fmt(totalMonthly);
+  document.getElementById('tblPuja').textContent = '৳'+fmt(totalPuja);
+  document.getElementById('tblDonation').textContent = '৳'+fmt(totalDonation);
+  document.getElementById('tblIncome').textContent = '৳'+fmt(totalIncome);
+  document.getElementById('tblExpense').textContent = '৳'+fmt(totalExpense);
+  document.getElementById('tblCash').textContent = '৳'+fmt(cash);
+}
+
+/* ---------------- Render All ---------------- */
+function renderAll(){
+  renderMembers();
+  renderMonthly();
+  renderPuja();
+  renderDonations();
+  renderExpenses();
+  renderSummary();
+}
+
+/* ---------------- PDF / Print ---------------- */
+const sectionTitles = {
+  members: 'সদস্য তালিকা',
+  monthly: 'মাসিক চাঁদার হিসাব',
+  puja: 'পূজার চাঁদার হিসাব',
+  donation: 'পূজার ডোনেশনের হিসাব',
+  expense: 'ব্যয়ের হিসাব',
+  summary: 'সার্বিক হিসাব সারসংক্ষেপ'
+};
+
+function printSection(name){
+  document.getElementById('printSectionTitle').textContent = sectionTitles[name] || '';
+  document.getElementById('printDate').textContent = 'প্রিন্টের তারিখ: ' + new Date().toLocaleDateString('bn-BD');
+  showTab(name);
+  window.print();
+}
+
+function printAll(){
+  document.getElementById('printSectionTitle').textContent = 'সম্পূর্ণ হিসাব রিপোর্ট';
+  document.getElementById('printDate').textContent = 'প্রিন্টের তারিখ: ' + new Date().toLocaleDateString('bn-BD');
+  document.body.classList.add('print-all');
+  window.print();
+}
+window.addEventListener('afterprint', ()=>{
+  document.body.classList.remove('print-all');
+});
+
+/* ---------------- Init ---------------- */
+window.addEventListener('load', ()=>{
+  loadState();
+  renderAll();
+  updateUndoRedoButtons();
+  const savedTab = localStorage.getItem('activeTab_v1') || 'members';
+  showTab(savedTab);
+  document.getElementById('newExpenseDate').value = new Date().toISOString().slice(0,10);
+});
+</script>
+</body>
+</html>
